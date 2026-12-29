@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Apology Card 💕</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Pacifico&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --primary: #ff5e8e;
+      --primary-dark: #e04173;
+      --accent-gradient: linear-gradient(135deg, #ff6b9d 0%, #a855f7 100%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-main: #4a3444;
+      --text-muted: #8a7080;
+      --shadow: 0 20px 60px rgba(255, 94, 142, 0.18), 0 4px 16px rgba(0, 0, 0, 0.04);
+      --illus-bg: radial-gradient(circle at 30% 28%, #ffffff, #ffe6f0 75%, #ffd9e8);
+      --illus-border: #ffb6ce;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff0f5;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      overflow: hidden;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Crossfading Mood Background Layers */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.85s ease;
+    }
+
+    /* Ambient floating background icons */
+    .bg-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+      transition: opacity 0.4s ease;
+    }
+
+    .bg-heart {
+      position: absolute;
+      bottom: -40px;
+      font-size: 20px;
+      opacity: 0.28;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.34;
+      }
+      85% {
+        opacity: 0.28;
+      }
+      100% {
+        transform: translateY(-110vh) rotate(360deg) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Main Card */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border-radius: 30px;
+      padding: 36px 28px 32px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      transition: box-shadow 0.7s ease;
+    }
+
+    .card.pop {
+      animation: cardPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPop {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.7;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* Step dots */
+    .step-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e9d8e2;
+      transition: all 0.35s ease;
+    }
+
+    .dot.active {
+      width: 22px;
+      background: var(--primary);
+    }
+
+    /* Illustration container */
+    .illustration-wrap {
+      width: 162px;
+      height: 162px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: var(--illus-bg);
+      border: 3px dashed var(--illus-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: inset 0 -8px 18px rgba(0, 0, 0, 0.04),
+        0 8px 22px rgba(0, 0, 0, 0.06);
+      transition: border-color 0.6s ease, background 0.6s ease;
+    }
+
+    .card.celebrating .illustration-wrap {
+      width: 196px;
+      height: 164px;
+      border-radius: 28px;
+      border: 3px solid #ffc2d6;
+      background: radial-gradient(circle at center, #ffffff, #ffe2ee);
+    }
+
+    .illustration-wrap svg {
+      width: 138px;
+      height: 138px;
+      overflow: visible;
+    }
+
+    .card.celebrating .illustration-wrap svg {
+      width: 170px;
+      height: 142px;
+    }
+
+    /* =========================================================
+       TEDDY BEAR CHARACTER ANIMATIONS
+       ========================================================= */
+    .bear-anim {
+      transform-box: fill-box;
+    }
+
+    .bear-shy-body {
+      transform-origin: 50% 85%;
+      animation: shySway 3.2s ease-in-out infinite;
+    }
+
+    @keyframes shySway {
+      0%, 100% { transform: rotate(-2deg) translateY(0px); }
+      50% { transform: rotate(2deg) translateY(-4px); }
+    }
+
+    .bear-ear-left {
+      transform-origin: 80% 80%;
+      animation: earWiggleL 3.2s ease-in-out infinite;
+    }
+
+    .bear-ear-right {
+      transform-origin: 20% 80%;
+      animation: earWiggleR 3.2s ease-in-out infinite;
+    }
+
+    @keyframes earWiggleL {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-7deg); }
+      75% { transform: rotate(3deg); }
+    }
+
+    @keyframes earWiggleR {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(7deg); }
+      75% { transform: rotate(-3deg); }
+    }
+
+    .bear-eyes-blink {
+      transform-origin: center;
+      animation: eyeBlink 4s ease-in-out infinite;
+    }
+
+    @keyframes eyeBlink {
+      0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+      46%, 94% { transform: scaleY(0.08); }
+    }
+
+    .bear-cheeks {
+      animation: cheekGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes cheekGlow {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 0.95; }
+    }
+
+    .bear-heart-hold {
+      transform-origin: center;
+      animation: heartHoldPulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes heartHoldPulse {
+      0%, 100% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.12) translateY(-2px); }
+      65% { transform: scale(0.98) translateY(0); }
+    }
+
+    .bear-head-tilt {
+      transform-origin: 50% 80%;
+      animation: headTilt 2.8s ease-in-out infinite;
+    }
+
+    @keyframes headTilt {
+      0%, 100% { transform: rotate(-5deg) translateY(0); }
+      50% { transform: rotate(6deg) translateY(-3px); }
+    }
+
+    .question-float {
+      transform-origin: center;
+      animation: questionBob 2s ease-in-out infinite;
+    }
+
+    @keyframes questionBob {
+      0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+      50% { transform: translateY(-7px) rotate(6deg) scale(1.1); }
+    }
+
+    .bear-sad-sway {
+      transform-origin: 50% 85%;
+      animation: sadSway 2.4s ease-in-out infinite;
+    }
+
+    @keyframes sadSway {
+      0%, 100% { transform: translateY(1px) rotate(-1.5deg); }
+      50% { transform: translateY(-3px) rotate(1.5deg); }
+    }
+
+    .ear-droop-l {
+      transform-origin: 85% 75%;
+      animation: droopL 2.4s ease-in-out infinite;
+    }
+
+    .ear-droop-r {
+      transform-origin: 15% 75%;
+      animation: droopR 2.4s ease-in-out infinite;
+    }
+
+    @keyframes droopL {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(-14deg); }
+    }
+
+    @keyframes droopR {
+      0%, 100% { transform: rotate(8deg); }
+      50% { transform: rotate(14deg); }
+    }
+
+    .tear-drop-l {
+      animation: tearFall 1.35s cubic-bezier(0.4, 0, 0.8, 1) infinite;
+    }
+
+    .tear-drop-r {
+      animation: tearFall 1.35s cubic-bezier(0.4, 0, 0.8, 1) 0.68s infinite;
+    }
+
+    @keyframes tearFall {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 0.95; transform: translateY(3px) scale(1); }
+      100% { transform: translateY(20px) scale(0.75); opacity: 0; }
+    }
+
+    .bear-sob {
+      transform-origin: 50% 90%;
+      animation: sobBounce 0.75s ease-in-out infinite;
+    }
+
+    @keyframes sobBounce {
+      0%, 100% { transform: translateY(0) scaleY(1) scaleX(1); }
+      50% { transform: translateY(-4px) scaleY(1.03) scaleX(0.98); }
+    }
+
+    .paw-beg-l {
+      transform-origin: 50% 90%;
+      animation: pawBegL 0.75s ease-in-out infinite;
+    }
+
+    .paw-beg-r {
+      transform-origin: 50% 90%;
+      animation: pawBegR 0.75s ease-in-out 0.15s infinite;
+    }
+
+    @keyframes pawBegL {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(-10deg); }
+    }
+
+    @keyframes pawBegR {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(10deg); }
+    }
+
+    .tear-stream {
+      animation: streamShimmer 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes streamShimmer {
+      0% { opacity: 0.75; transform: scaleX(0.95); }
+      100% { opacity: 1; transform: scaleX(1.08); }
+    }
+
+    .bear-hug-left {
+      transform-origin: 65% 85%;
+      animation: hugBounceL 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+
+    .bear-hug-right {
+      transform-origin: 35% 85%;
+      animation: hugBounceR 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+
+    @keyframes hugBounceL {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    @keyframes hugBounceR {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(-4deg); }
+    }
+
+    .mini-heart-1 {
+      animation: miniHeartRise 2s ease-out infinite;
+    }
+
+    .mini-heart-2 {
+      animation: miniHeartRise 2s ease-out 0.85s infinite;
+    }
+
+    @keyframes miniHeartRise {
+      0% { transform: translateY(6px) scale(0.5); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(-20px) scale(1.1); opacity: 0; }
+    }
+
+    .sparkle-twinkle {
+      transform-origin: center;
+      animation: twinkle 1.6s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.8) rotate(0deg); opacity: 0.6; }
+      50% { transform: scale(1.2) rotate(18deg); opacity: 1; }
+    }
+
+    /* Typography */
+    h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.75rem;
+      line-height: 1.3;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      font-weight: 400;
+      transition: color 0.6s ease;
+    }
+
+    .subtitle {
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      padding: 0 6px;
+    }
+
+    /* Buttons */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      align-items: center;
+      min-height: 54px;
+      position: relative;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-yes {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      padding: 13px 26px;
+      font-size: 1rem;
+      box-shadow: 0 8px 22px rgba(255, 94, 142, 0.35);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s ease;
+    }
+
+    .btn-yes:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 12px 26px rgba(255, 94, 142, 0.45);
+    }
+
+    .btn-yes:active {
+      transform: scale(0.97);
+    }
+
+    .btn-no {
+      position: relative;
+      z-index: 25;
+      background: #f5edf2;
+      color: #7b6473;
+      padding: 12px 22px;
+      font-size: 0.92rem;
+      border: 1.5px solid #ead8e3;
+      white-space: nowrap;
+      will-change: transform;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .btn-no:hover {
+      background: #efe2ea;
+    }
+
+    .btn-no.moved {
+      box-shadow: 0 8px 18px rgba(123, 100, 115, 0.14);
+    }
+
+    /* Final Letter Box */
+    .letter-box {
+      background: linear-gradient(180deg, #fff9fb 0%, #fff2f6 100%);
+      border: 1.5px solid #ffd6e5;
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      text-align: left;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: #5c4353;
+      margin-bottom: 20px;
+      box-shadow: inset 0 2px 8px rgba(255, 140, 175, 0.08);
+      position: relative;
+    }
+
+    .letter-box::before {
+      content: '💌';
+      position: absolute;
+      top: -12px;
+      right: 16px;
+      font-size: 20px;
+      background: #ffffff;
+      border-radius: 50%;
+      padding: 2px 5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .letter-signature {
+      margin-top: 10px;
+      text-align: right;
+      font-family: 'Pacifico', cursive;
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+    }
+
+    .replay-btn {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 8px 16px;
+      border: 1.5px solid #eedbe5;
+      transition: all 0.2s ease;
+    }
+
+    .replay-btn:hover {
+      background: #fff5f8;
+      color: var(--primary-dark);
+      border-color: #ffc2d6;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" id="bg-layer-a"></div>
+  <div class="bg-layer" id="bg-layer-b"></div>
+  <div class="bg-hearts" id="bg-hearts"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="card" id="card">
+    <div class="step-dots" id="step-dots"></div>
+    <div class="illustration-wrap" id="illustration"></div>
+    <h1 id="title"></h1>
+    <p class="subtitle" id="subtitle"></p>
+    <div id="letter-container"></div>
+    <div class="btn-group" id="btn-group"></div>
+  </main>
+
+  <script>
+    // =========================================================
+    // CUSTOMIZE YOUR APOLOGY MESSAGE HERE
+    // =========================================================
+    const CUSTOM_LETTER = `
+      I'm truly sorry for hurting you and making you upset.
+      You mean the world to me, and seeing you unhappy breaks my heart.
+      I promise to listen better, be more thoughtful, and never take your smile for granted.
+      Thank you for having the kindest heart! 💕
+    `;
+    const CUSTOM_SIGNATURE = "— Always yours ❤️";
+
+    // Mood themes matched to each bear emotion
+    const MOOD_THEMES = {
+      shy: {
+        bg: "linear-gradient(135deg, #fff0f5 0%, #ffe4ec 50%, #f8e8ff 100%)",
+        primary: "#ff5e8e",
+        primaryDark: "#e04173",
+        shadow: "0 20px 60px rgba(255, 94, 142, 0.18), 0 4px 16px rgba(0, 0, 0, 0.04)",
+        illusBg: "radial-gradient(circle at 30% 28%, #ffffff, #ffe6f0 75%, #ffd9e8)",
+        illusBorder: "#ffb6ce",
+        icons: ["💖", "💕", "🌸", "💗", "✨", "🩷"]
+      },
+      worried: {
+        bg: "linear-gradient(135deg, #f8f0ff 0%, #efe2ff 50%, #ffe8f3 100%)",
+        primary: "#c06cf5",
+        primaryDark: "#9b44d6",
+        shadow: "0 20px 60px rgba(168, 85, 247, 0.18), 0 4px 16px rgba(0, 0, 0, 0.04)",
+        illusBg: "radial-gradient(circle at 30% 28%, #ffffff, #f3e8ff 75%, #e9d5ff)",
+        illusBorder: "#d8b4fe",
+        icons: ["🥺", "💭", "💜", "✨", "🌸", "🫧"]
+      },
+      sad: {
+        bg: "linear-gradient(135deg, #eaf4ff 0%, #dceafe 50%, #ede9fe 100%)",
+        primary: "#60a5fa",
+        primaryDark: "#3b82f6",
+        shadow: "0 20px 60px rgba(96, 165, 250, 0.2), 0 4px 16px rgba(0, 0, 0, 0.04)",
+        illusBg: "radial-gradient(circle at 30% 28%, #ffffff, #e0f2fe 75%, #bae6fd)",
+        illusBorder: "#93c5fd",
+        icons: ["💧", "☁️", "🩵", "🌧️", "🫧", "💙"]
+      },
+      crying: {
+        bg: "linear-gradient(135deg, #d7e6ff 0%, #cddafd 50%, #d8d4fb 100%)",
+        primary: "#6366f1",
+        primaryDark: "#4f46e5",
+        shadow: "0 22px 64px rgba(79, 70, 229, 0.22), 0 4px 16px rgba(0, 0, 0, 0.06)",
+        illusBg: "radial-gradient(circle at 30% 28%, #ffffff, #dbeafe 75%, #bfdbfe)",
+        illusBorder: "#818cf8",
+        icons: ["💧", "🌧️", "💔", "☁️", "💦", "🥺"]
+      },
+      happy: {
+        bg: "linear-gradient(135deg, #fff0f6 0%, #ffe0ee 45%, #fef3c7 100%)",
+        primary: "#ff5e8e",
+        primaryDark: "#e04173",
+        shadow: "0 22px 64px rgba(255, 94, 142, 0.24), 0 4px 20px rgba(251, 191, 36, 0.14)",
+        illusBg: "radial-gradient(circle at center, #ffffff, #ffe2ee)",
+        illusBorder: "#ffc2d6",
+        icons: ["💖", "✨", "🎉", "💕", "🌸", "🫶"]
+      }
+    };
+
+    const BEAR_DEFS = `
+      <defs>
+        <!-- Fuzzy plush fur silhouette filter -->
+        <filter id="plushFur" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.24" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.65" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+
+        <!-- Soft cast shadow filter -->
+        <filter id="softShadow" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" />
+          <feOffset dx="0" dy="2.5" result="offsetblur" />
+          <feComponentTransfer>
+            <feFuncA type="linear" slope="0.2" />
+          </feComponentTransfer>
+          <feMerge>
+            <feMergeNode />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+
+        <!-- Realistic multi-stop honey-chestnut plush fur -->
+        <radialGradient id="furHead3D" cx="36%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#F6D5B8" />
+          <stop offset="35%" stop-color="#DC9F73" />
+          <stop offset="76%" stop-color="#B97549" />
+          <stop offset="100%" stop-color="#8B4F2B" />
+        </radialGradient>
+
+        <radialGradient id="furBody3D" cx="38%" cy="25%" r="75%">
+          <stop offset="0%" stop-color="#ECC09A" />
+          <stop offset="45%" stop-color="#CE8C5E" />
+          <stop offset="85%" stop-color="#A66238" />
+          <stop offset="100%" stop-color="#7E4422" />
+        </radialGradient>
+
+        <radialGradient id="furLimb3D" cx="32%" cy="26%" r="74%">
+          <stop offset="0%" stop-color="#F0C8A4" />
+          <stop offset="50%" stop-color="#CE8C5E" />
+          <stop offset="100%" stop-color="#8E512C" />
+        </radialGradient>
+
+        <radialGradient id="furEarOuter" cx="35%" cy="30%" r="72%">
+          <stop offset="0%" stop-color="#E8B68E" />
+          <stop offset="58%" stop-color="#C47E52" />
+          <stop offset="100%" stop-color="#8C4E29" />
+        </radialGradient>
+
+        <!-- Deep cupped inner ear -->
+        <radialGradient id="innerEarCup" cx="50%" cy="62%" r="60%">
+          <stop offset="0%" stop-color="#F8D2CE" />
+          <stop offset="65%" stop-color="#E2A4A0" />
+          <stop offset="100%" stop-color="#9A5952" />
+        </radialGradient>
+
+        <!-- Soft suede muzzle & belly patch -->
+        <radialGradient id="muzzleGrad" cx="42%" cy="28%" r="70%">
+          <stop offset="0%" stop-color="#FFFDF9" />
+          <stop offset="52%" stop-color="#FBE8D6" />
+          <stop offset="86%" stop-color="#E8C2A2" />
+          <stop offset="100%" stop-color="#CFA07B" />
+        </radialGradient>
+
+        <radialGradient id="bellyPatchGrad" cx="45%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#FFFBF5" />
+          <stop offset="58%" stop-color="#F7E0CC" />
+          <stop offset="100%" stop-color="#DFB694" />
+        </radialGradient>
+
+        <radialGradient id="pawPadGrad" cx="40%" cy="32%" r="68%">
+          <stop offset="0%" stop-color="#FCECE0" />
+          <stop offset="65%" stop-color="#E5BEAA" />
+          <stop offset="100%" stop-color="#BA8772" />
+        </radialGradient>
+
+        <!-- Cream-vanilla plush bear (for celebration hug) -->
+        <radialGradient id="furCream3D" cx="35%" cy="26%" r="74%">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="48%" stop-color="#F8EAE3" />
+          <stop offset="84%" stop-color="#E0C3B8" />
+          <stop offset="100%" stop-color="#BD998E" />
+        </radialGradient>
+
+        <radialGradient id="creamInnerEar" cx="50%" cy="60%" r="62%">
+          <stop offset="0%" stop-color="#FFDCE5" />
+          <stop offset="68%" stop-color="#E9B2C0" />
+          <stop offset="100%" stop-color="#B07988" />
+        </radialGradient>
+
+        <!-- Realistic eye socket & glossy safety glass eye -->
+        <radialGradient id="eyeSocket" cx="50%" cy="52%" r="55%">
+          <stop offset="0%" stop-color="#6A381D" stop-opacity="0.52" />
+          <stop offset="65%" stop-color="#8B4F2B" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#8B4F2B" stop-opacity="0" />
+        </radialGradient>
+
+        <radialGradient id="glassEye" cx="38%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="#4A2C22" />
+          <stop offset="42%" stop-color="#22130F" />
+          <stop offset="82%" stop-color="#0E0806" />
+          <stop offset="100%" stop-color="#3E2318" />
+        </radialGradient>
+
+        <!-- Velvet leather teddy nose -->
+        <radialGradient id="noseGrad" cx="38%" cy="26%" r="68%">
+          <stop offset="0%" stop-color="#69463B" />
+          <stop offset="45%" stop-color="#362019" />
+          <stop offset="100%" stop-color="#190D09" />
+        </radialGradient>
+
+        <!-- Neck & muzzle ambient occlusion -->
+        <radialGradient id="neckShadow" cx="50%" cy="15%" r="65%">
+          <stop offset="0%" stop-color="#5B2D14" stop-opacity="0.52" />
+          <stop offset="65%" stop-color="#6E391C" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#6E391C" stop-opacity="0" />
+        </radialGradient>
+
+        <!-- Soft natural plush blush -->
+        <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FF7898" stop-opacity="0.72" />
+          <stop offset="55%" stop-color="#FF8BA6" stop-opacity="0.32" />
+          <stop offset="100%" stop-color="#FF8BA6" stop-opacity="0" />
+        </radialGradient>
+
+        <!-- Glossy 3D heart & translucent tears -->
+        <radialGradient id="heartGrad3D" cx="34%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#FFA3C2" />
+          <stop offset="35%" stop-color="#FF4B85" />
+          <stop offset="85%" stop-color="#D91B5A" />
+          <stop offset="100%" stop-color="#A61042" />
+        </radialGradient>
+
+        <linearGradient id="tearGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.9" />
+          <stop offset="55%" stop-color="#7DD3FC" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="#0284C7" stop-opacity="0.92" />
+        </linearGradient>
+
+        <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#7B4C62" stop-opacity="0.28" />
+          <stop offset="65%" stop-color="#7B4C62" stop-opacity="0.1" />
+          <stop offset="100%" stop-color="#7B4C62" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+    `;
+
+    // Helper fragments for reusable realistic plush components
+    const REALISTIC_FEET = `
+      <!-- Seated plush feet with suede paw pads & toe beans -->
+      <g filter="url(#plushFur)">
+        <ellipse cx="43" cy="109" rx="11.5" ry="9" transform="rotate(-18 43 109)" fill="url(#furLimb3D)" />
+        <ellipse cx="87" cy="109" rx="11.5" ry="9" transform="rotate(18 87 109)" fill="url(#furLimb3D)" />
+      </g>
+      <g>
+        <!-- Left foot pad & beans -->
+        <ellipse cx="42" cy="109.5" rx="7.2" ry="5.5" transform="rotate(-18 42 109.5)" fill="url(#pawPadGrad)" />
+        <circle cx="38" cy="104.5" r="1.5" fill="#D49E89" />
+        <circle cx="42" cy="103.5" r="1.6" fill="#D49E89" />
+        <circle cx="45.8" cy="105" r="1.45" fill="#D49E89" />
+        <!-- Right foot pad & beans -->
+        <ellipse cx="88" cy="109.5" rx="7.2" ry="5.5" transform="rotate(18 88 109.5)" fill="url(#pawPadGrad)" />
+        <circle cx="84.2" cy="105" r="1.45" fill="#D49E89" />
+        <circle cx="88" cy="103.5" r="1.6" fill="#D49E89" />
+        <circle cx="92" cy="104.5" r="1.5" fill="#D49E89" />
+      </g>
+    `;
+
+    const REALISTIC_TORSO = `
+      <g filter="url(#plushFur)">
+        <!-- Plump plush torso silhouette with soft side fluff -->
+        <path d="M40 84 C36 96 42 113 65 113 C88 113 94 96 90 84 C87 75 78 72 65 72 C52 72 43 75 40 84 Z" fill="url(#furBody3D)" />
+      </g>
+      <!-- Subtle fur pile highlight on shoulders -->
+      <path d="M43 82 Q40 86 42 90" stroke="#F4CFAF" stroke-width="1.2" stroke-linecap="round" opacity="0.45" />
+      <path d="M87 82 Q90 86 88 90" stroke="#A66238" stroke-width="1.2" stroke-linecap="round" opacity="0.4" />
+      <!-- Velvet belly patch -->
+      <ellipse cx="65" cy="95" rx="15.5" ry="13.5" fill="url(#bellyPatchGrad)" filter="url(#plushFur)" />
+      <!-- Subtle stitched center plush seam -->
+      <path d="M65 83 L65 107" stroke="#C89B7A" stroke-width="0.9" stroke-dasharray="2.2 2.2" opacity="0.55" />
+      <!-- Cast shadow from head/chin onto chest -->
+      <ellipse cx="65" cy="83.5" rx="22" ry="7.5" fill="url(#neckShadow)" />
+    `;
+
+    const REALISTIC_HEAD_BASE = `
+      <!-- Plush round head with chubby cheeks & crown tufts -->
+      <g filter="url(#plushFur)">
+        <path d="M65 25 C43 25 27 40 27 59 C27 77 41 90 65 90 C89 90 103 77 103 59 C103 40 87 25 65 25 Z" fill="url(#furHead3D)" />
+        <!-- Fluffy crown & cheek fur tufts -->
+        <path d="M58 26 Q62 20 65 25 Q69 19 72 26" fill="#E8B68E" />
+        <path d="M28 57 Q24 61 28 65" fill="#C47E52" />
+        <path d="M102 57 Q106 61 102 65" fill="#A66238" />
+      </g>
+      <!-- Subtle fur strand accents for tactile realism -->
+      <path d="M44 34 Q48 31 52 33" stroke="#F8DCC2" stroke-width="1.1" stroke-linecap="round" opacity="0.45" />
+      <path d="M77 33 Q81 31 85 34" stroke="#F2C8A5" stroke-width="1.1" stroke-linecap="round" opacity="0.35" />
+      <path d="M34 69 Q37 73 41 75" stroke="#8B4F2B" stroke-width="1.1" stroke-linecap="round" opacity="0.28" />
+      <path d="M96 69 Q93 73 89 75" stroke="#7A4221" stroke-width="1.1" stroke-linecap="round" opacity="0.32" />
+    `;
+
+    const REALISTIC_EARS = (leftClass, rightClass, yOffset = 0) => `
+      <g class="bear-anim ${leftClass}">
+        <g filter="url(#plushFur)">
+          <circle cx="34" cy="${34 + yOffset}" r="14" fill="url(#furEarOuter)" />
+        </g>
+        <ellipse cx="35.5" cy="${35.5 + yOffset}" rx="8.2" ry="8.8" transform="rotate(-22 35.5 ${35.5 + yOffset})" fill="url(#innerEarCup)" filter="url(#plushFur)" />
+        <path d="M29 ${37 + yOffset} Q33 ${31 + yOffset} 39 ${32 + yOffset}" stroke="#7A3F25" stroke-width="1.2" stroke-linecap="round" opacity="0.35" />
+      </g>
+      <g class="bear-anim ${rightClass}">
+        <g filter="url(#plushFur)">
+          <circle cx="96" cy="${34 + yOffset}" r="14" fill="url(#furEarOuter)" />
+        </g>
+        <ellipse cx="94.5" cy="${35.5 + yOffset}" rx="8.2" ry="8.8" transform="rotate(22 94.5 ${35.5 + yOffset})" fill="url(#innerEarCup)" filter="url(#plushFur)" />
+        <path d="M101 ${37 + yOffset} Q97 ${31 + yOffset} 91 ${32 + yOffset}" stroke="#7A3F25" stroke-width="1.2" stroke-linecap="round" opacity="0.35" />
+      </g>
+    `;
+
+    const REALISTIC_MUZZLE_BASE = (yOffset = 0) => `
+      <!-- Soft shadow beneath protruding muzzle -->
+      <ellipse cx="65" cy="${71 + yOffset}" rx="15.5" ry="11.5" fill="#7D4422" opacity="0.22" />
+      <!-- 3D plush muzzle -->
+      <path d="M65 ${56 + yOffset} C54 ${56 + yOffset} 49 ${62 + yOffset} 49 ${68 + yOffset} C49 ${75.5 + yOffset} 56 ${79.5 + yOffset} 65 ${79.5 + yOffset} C74 ${79.5 + yOffset} 81 ${75.5 + yOffset} 81 ${68 + yOffset} C81 ${62 + yOffset} 76 ${56 + yOffset} 65 ${56 + yOffset} Z" fill="url(#muzzleGrad)" filter="url(#plushFur)" />
+      <!-- Muzzle top bridge highlight -->
+      <ellipse cx="65" cy="${60 + yOffset}" rx="7.5" ry="3.2" fill="#FFFFFF" opacity="0.35" />
+      <!-- Realistic leather/velvet rounded triangular nose -->
+      <path d="M65 ${66.5 + yOffset} C62.2 ${66.5 + yOffset} 59.5 ${63.2 + yOffset} 60.2 ${61.2 + yOffset} C61 ${59.4 + yOffset} 69 ${59.4 + yOffset} 69.8 ${61.2 + yOffset} C70.5 ${63.2 + yOffset} 67.8 ${66.5 + yOffset} 65 ${66.5 + yOffset} Z" fill="url(#noseGrad)" />
+      <!-- Nose specular gloss -->
+      <ellipse cx="63.3" cy="${61.4 + yOffset}" rx="2.4" ry="1" transform="rotate(-12 63.3 ${61.4 + yOffset})" fill="#FFFFFF" opacity="0.45" />
+      <!-- Stitched vertical philtrum -->
+      <path d="M65 ${66.5 + yOffset} L65 ${71.2 + yOffset}" stroke="#4A2C22" stroke-width="1.7" stroke-linecap="round" />
+    `;
+
+    const REALISTIC_GLASS_EYES = (yOffset = 0, radius = 5.1) => `
+      <!-- Recessed plush eye sockets -->
+      <circle cx="47.5" cy="${54.5 + yOffset}" r="${radius + 3.2}" fill="url(#eyeSocket)" />
+      <circle cx="82.5" cy="${54.5 + yOffset}" r="${radius + 3.2}" fill="url(#eyeSocket)" />
+      <g class="bear-anim bear-eyes-blink">
+        <!-- Left glossy safety glass eye -->
+        <circle cx="47.5" cy="${54 + yOffset}" r="${radius}" fill="url(#glassEye)" />
+        <path d="M44.5 ${56.5 + yOffset} A3.5 3.5 0 0 0 50.5 ${56.5 + yOffset}" stroke="#7A4428" stroke-width="1.1" opacity="0.55" fill="none" />
+        <circle cx="49.3" cy="${52 + yOffset}" r="${radius * 0.36}" fill="#FFFFFF" opacity="0.95" />
+        <circle cx="45.8" cy="${55.8 + yOffset}" r="${radius * 0.16}" fill="#FFFFFF" opacity="0.65" />
+        <!-- Right glossy safety glass eye -->
+        <circle cx="82.5" cy="${54 + yOffset}" r="${radius}" fill="url(#glassEye)" />
+        <path d="M79.5 ${56.5 + yOffset} A3.5 3.5 0 0 0 85.5 ${56.5 + yOffset}" stroke="#7A4428" stroke-width="1.1" opacity="0.55" fill="none" />
+        <circle cx="84.3" cy="${52 + yOffset}" r="${radius * 0.36}" fill="#FFFFFF" opacity="0.95" />
+        <circle cx="80.8" cy="${55.8 + yOffset}" r="${radius * 0.16}" fill="#FFFFFF" opacity="0.65" />
+      </g>
+    `;
+
+    const ILLUSTRATIONS = {
+      shy: `
+        <svg viewBox="0 0 130 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          ${BEAR_DEFS}
+          <ellipse cx="65" cy="117" rx="34" ry="7" fill="url(#floorShadow)" />
+          <g class="bear-anim bear-shy-body">
+            ${REALISTIC_FEET}
+            ${REALISTIC_TORSO}
+            ${REALISTIC_EARS("bear-ear-left", "bear-ear-right", 0)}
+            ${REALISTIC_HEAD_BASE}
+
+            <!-- Soft rosy blush -->
+            <g class="bear-anim bear-cheeks">
+              <ellipse cx="37.5" cy="64" rx="8.5" ry="5.5" fill="url(#blushGrad)" />
+              <ellipse cx="92.5" cy="64" rx="8.5" ry="5.5" fill="url(#blushGrad)" />
+            </g>
+
+            ${REALISTIC_GLASS_EYES(0, 4.9)}
+            ${REALISTIC_MUZZLE_BASE(0)}
+            <!-- Shy gentle stitched smile -->
+            <path d="M60.5 70.5 Q65 74.5 69.5 70.5" stroke="#4A2C22" stroke-width="1.9" stroke-linecap="round" />
+
+            <!-- Cast shadow from heart onto chest -->
+            <ellipse cx="65" cy="95" rx="14" ry="10" fill="#5B2D14" opacity="0.22" />
+
+            <!-- Glossy 3D heart held in paws -->
+            <g class="bear-anim bear-heart-hold" filter="url(#softShadow)">
+              <path d="M65 110 C65 110 45.5 96.5 45.5 84.5 C45.5 77.5 50.5 73.5 56 73.5 C60 73.5 63.5 76.2 65 79.2 C66.5 76.2 70 73.5 74 73.5 C79.5 73.5 84.5 77.5 84.5 84.5 C84.5 96.5 65 110 65 110 Z" fill="url(#heartGrad3D)" />
+              <ellipse cx="55" cy="81" rx="3.4" ry="1.8" transform="rotate(-26 55 81)" fill="#FFFFFF" opacity="0.58" />
+              <circle cx="52" cy="85.5" r="1.1" fill="#FFFFFF" opacity="0.45" />
+            </g>
+
+            <!-- Plush arms hugging the heart -->
+            <g filter="url(#plushFur)">
+              <ellipse cx="44" cy="91.5" rx="9.5" ry="6.8" transform="rotate(-16 44 91.5)" fill="url(#furLimb3D)" />
+              <ellipse cx="86" cy="91.5" rx="9.5" ry="6.8" transform="rotate(16 86 91.5)" fill="url(#furLimb3D)" />
+            </g>
+            <ellipse cx="47.5" cy="92.5" rx="3.6" ry="2.8" transform="rotate(-16 47.5 92.5)" fill="url(#pawPadGrad)" opacity="0.7" />
+            <ellipse cx="82.5" cy="92.5" rx="3.6" ry="2.8" transform="rotate(16 82.5 92.5)" fill="url(#pawPadGrad)" opacity="0.7" />
+          </g>
+        </svg>
+      `,
+
+      worried: `
+        <svg viewBox="0 0 130 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          ${BEAR_DEFS}
+          <ellipse cx="65" cy="117" rx="33" ry="6.5" fill="url(#floorShadow)" />
+          ${REALISTIC_FEET}
+          ${REALISTIC_TORSO}
+
+          <!-- Plush resting arms -->
+          <g filter="url(#plushFur)">
+            <ellipse cx="43.5" cy="93.5" rx="8.5" ry="6.5" transform="rotate(24 43.5 93.5)" fill="url(#furLimb3D)" />
+            <ellipse cx="86.5" cy="93.5" rx="8.5" ry="6.5" transform="rotate(-24 86.5 93.5)" fill="url(#furLimb3D)" />
+          </g>
+
+          <!-- Tilted inquisitive head -->
+          <g class="bear-anim bear-head-tilt">
+            ${REALISTIC_EARS("bear-ear-left", "bear-ear-right", 2)}
+            <g transform="translate(0, 2)">
+              ${REALISTIC_HEAD_BASE}
+              <!-- Soft worried brows nestled in fur -->
+              <path d="M40.5 46.5 Q46.5 42.8 53 45" stroke="#5A3420" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M89.5 46.5 Q83.5 42.8 77 45" stroke="#5A3420" stroke-width="2.2" stroke-linecap="round" />
+
+              ${REALISTIC_GLASS_EYES(1, 5.4)}
+
+              <ellipse cx="37.5" cy="65" rx="8" ry="5" fill="url(#blushGrad)" />
+              <ellipse cx="92.5" cy="65" rx="8" ry="5" fill="url(#blushGrad)" />
+
+              ${REALISTIC_MUZZLE_BASE(2)}
+              <!-- Uncertain wavy/pout mouth -->
+              <path d="M60 72.8 Q65 69.5 70 72.8" stroke="#4A2C22" stroke-width="1.9" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <g class="bear-anim question-float" filter="url(#softShadow)">
+            <text x="100" y="30" font-size="23" font-weight="800" fill="#A855F7">?</text>
+          </g>
+        </svg>
+      `,
+
+      sad: `
+        <svg viewBox="0 0 130 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          ${BEAR_DEFS}
+          <ellipse cx="65" cy="117" rx="33" ry="6.5" fill="url(#floorShadow)" />
+          <g class="bear-anim bear-sad-sway">
+            ${REALISTIC_FEET}
+            ${REALISTIC_TORSO}
+
+            <!-- Drooping ears -->
+            ${REALISTIC_EARS("ear-droop-l", "ear-droop-r", 5)}
+            <g transform="translate(0, 3)">
+              ${REALISTIC_HEAD_BASE}
+              <!-- Sad furrowed brows -->
+              <path d="M39.5 49 L52 44" stroke="#5A3420" stroke-width="2.3" stroke-linecap="round" />
+              <path d="M90.5 49 L78 44" stroke="#5A3420" stroke-width="2.3" stroke-linecap="round" />
+
+              ${REALISTIC_GLASS_EYES(2, 5.5)}
+              <!-- Glistening watery lower-lid sheen -->
+              <path d="M43 59.5 Q47.5 62.2 52 59.5" stroke="#BAE6FD" stroke-width="1.6" stroke-linecap="round" opacity="0.85" />
+              <path d="M78 59.5 Q82.5 62.2 87 59.5" stroke="#BAE6FD" stroke-width="1.6" stroke-linecap="round" opacity="0.85" />
+
+              <ellipse cx="37.5" cy="65.5" rx="7.5" ry="4.5" fill="url(#blushGrad)" opacity="0.7" />
+              <ellipse cx="92.5" cy="65.5" rx="7.5" ry="4.5" fill="url(#blushGrad)" opacity="0.7" />
+
+              ${REALISTIC_MUZZLE_BASE(3)}
+              <!-- Trembling sad frown -->
+              <path d="M59 74.8 Q65 69.8 71 74.8" stroke="#4A2C22" stroke-width="2" stroke-linecap="round" />
+            </g>
+
+            <!-- Translucent 3D tears -->
+            <g class="bear-anim tear-drop-l">
+              <path d="M44 64 C44 64 40 69.5 40 72.3 C40 74.5 41.8 76.2 44 76.2 C46.2 76.2 48 74.5 48 72.3 C48 69.5 44 64 44 64 Z" fill="url(#tearGrad)" />
+              <circle cx="42.8" cy="71.8" r="1.1" fill="#FFFFFF" opacity="0.8" />
+            </g>
+            <g class="bear-anim tear-drop-r">
+              <path d="M86 64 C86 64 82 69.5 82 72.3 C82 74.5 83.8 76.2 86 76.2 C88.2 76.2 90 74.5 90 72.3 C90 69.5 86 64 86 64 Z" fill="url(#tearGrad)" />
+              <circle cx="84.8" cy="71.8" r="1.1" fill="#FFFFFF" opacity="0.8" />
+            </g>
+
+            <!-- Paws tucked sadly on lap -->
+            <g filter="url(#plushFur)">
+              <ellipse cx="49" cy="95" rx="8.8" ry="6.4" transform="rotate(20 49 95)" fill="url(#furLimb3D)" />
+              <ellipse cx="81" cy="95" rx="8.8" ry="6.4" transform="rotate(-20 81 95)" fill="url(#furLimb3D)" />
+            </g>
+          </g>
+        </svg>
+      `,
+
+      crying: `
+        <svg viewBox="0 0 130 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          ${BEAR_DEFS}
+          <ellipse cx="65" cy="117.5" rx="36" ry="7" fill="url(#floorShadow)" />
+          <!-- Little tear puddle sheen -->
+          <ellipse cx="65" cy="116" rx="28" ry="4" fill="#93C5FD" opacity="0.38" />
+
+          <g class="bear-anim bear-sob">
+            ${REALISTIC_FEET}
+            ${REALISTIC_TORSO}
+            ${REALISTIC_EARS("ear-droop-l", "ear-droop-r", 5)}
+            <g transform="translate(0, 3)">
+              ${REALISTIC_HEAD_BASE}
+
+              <!-- Squeezed-shut crying eyes with fur crease shadows -->
+              <path d="M40 50.5 L51.5 55.8 L40 61" stroke="#4A281A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M90 50.5 L78.5 55.8 L90 61" stroke="#4A281A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M40 48 Q46 46.5 52 50" stroke="#7A4428" stroke-width="1.4" stroke-linecap="round" opacity="0.45" />
+              <path d="M90 48 Q84 46.5 78 50" stroke="#7A4428" stroke-width="1.4" stroke-linecap="round" opacity="0.45" />
+
+              <!-- Tear streams over fur -->
+              <g class="bear-anim tear-stream">
+                <path d="M44 61 Q40.5 74 44 86" stroke="url(#tearGrad)" stroke-width="5.2" stroke-linecap="round" />
+                <path d="M43 64 Q41 72 43 81" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity="0.65" />
+                <path d="M86 61 Q89.5 74 86 86" stroke="url(#tearGrad)" stroke-width="5.2" stroke-linecap="round" />
+                <path d="M85 64 Q87 72 85 81" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity="0.65" />
+              </g>
+              <circle class="bear-anim tear-drop-l" cx="44" cy="83" r="3.4" fill="#38BDF8" />
+              <circle class="bear-anim tear-drop-r" cx="86" cy="83" r="3.4" fill="#38BDF8" />
+
+              <ellipse cx="36.5" cy="65.5" rx="8" ry="5" fill="url(#blushGrad)" />
+              <ellipse cx="93.5" cy="65.5" rx="8" ry="5" fill="url(#blushGrad)" />
+
+              ${REALISTIC_MUZZLE_BASE(3)}
+              <!-- Open crying mouth with cute plush tongue -->
+              <ellipse cx="65" cy="74.2" rx="5.5" ry="4.5" fill="#7F1D3A" />
+              <ellipse cx="65" cy="76" rx="3.8" ry="2.4" fill="#FF7597" />
+            </g>
+
+            <!-- Begging paws with suede pads visible -->
+            <g class="bear-anim paw-beg-l">
+              <ellipse cx="47" cy="95" rx="9" ry="6.6" transform="rotate(-18 47 95)" fill="url(#furLimb3D)" filter="url(#plushFur)" />
+              <ellipse cx="46.5" cy="95" rx="4.5" ry="3.2" transform="rotate(-18 46.5 95)" fill="url(#pawPadGrad)" />
+            </g>
+            <g class="bear-anim paw-beg-r">
+              <ellipse cx="83" cy="95" rx="9" ry="6.6" transform="rotate(18 83 95)" fill="url(#furLimb3D)" filter="url(#plushFur)" />
+              <ellipse cx="83.5" cy="95" rx="4.5" ry="3.2" transform="rotate(18 83.5 95)" fill="url(#pawPadGrad)" />
+            </g>
+          </g>
+        </svg>
+      `,
+
+      happy: `
+        <svg viewBox="0 0 160 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+          ${BEAR_DEFS}
+          <ellipse cx="80" cy="117" rx="55" ry="7.5" fill="url(#floorShadow)" />
+
+          <!-- LEFT BEAR: Warm Honey-Chestnut Plush Bear -->
+          <g class="bear-anim bear-hug-left">
+            <!-- Seated plush foot -->
+            <ellipse cx="38" cy="109" rx="9" ry="7" transform="rotate(-16 38 109)" fill="url(#furLimb3D)" filter="url(#plushFur)" />
+            <ellipse cx="37.5" cy="109.5" rx="5.5" ry="4.2" transform="rotate(-16 37.5 109.5)" fill="url(#pawPadGrad)" />
+            <!-- Plush torso -->
+            <path d="M32 86 C29 97 34 111 52 111 C70 111 75 97 72 86 C69 78 62 75 52 75 C42 75 35 78 32 86 Z" fill="url(#furBody3D)" filter="url(#plushFur)" />
+            <ellipse cx="52" cy="95" rx="11.5" ry="10.5" fill="url(#bellyPatchGrad)" filter="url(#plushFur)" />
+            <ellipse cx="52" cy="85" rx="17" ry="6" fill="url(#neckShadow)" />
+
+            <!-- Ears -->
+            <g filter="url(#plushFur)">
+              <circle cx="31" cy="40" r="11.5" fill="url(#furEarOuter)" />
+              <circle cx="68" cy="40" r="11.5" fill="url(#furEarOuter)" />
+            </g>
+            <ellipse cx="32.2" cy="41.2" rx="6.6" ry="7" transform="rotate(-20 32.2 41.2)" fill="url(#innerEarCup)" filter="url(#plushFur)" />
+            <ellipse cx="66.8" cy="41.2" rx="6.6" ry="7" transform="rotate(20 66.8 41.2)" fill="url(#innerEarCup)" filter="url(#plushFur)" />
+
+            <!-- Head -->
+            <g filter="url(#plushFur)">
+              <path d="M50 37 C32 37 20 49 20 64 C20 79 32 90 50 90 C68 90 80 79 80 64 C80 49 68 37 50 37 Z" fill="url(#furHead3D)" />
+              <path d="M45 38 Q48 33 51 37 Q54 33 57 38" fill="#E8B68E" />
+            </g>
+
+            <!-- Happy squinting eyes -->
+            <path d="M35.5 60 Q40.5 53.5 45.5 60" stroke="#3D2216" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M54.5 60 Q59.5 53.5 64.5 60" stroke="#3D2216" stroke-width="2.6" stroke-linecap="round" />
+
+            <!-- Blush -->
+            <g class="bear-anim bear-cheeks">
+              <ellipse cx="32.5" cy="68" rx="6.5" ry="4.2" fill="url(#blushGrad)" />
+            </g>
+
+            <!-- Muzzle & leather nose -->
+            <ellipse cx="51" cy="70" rx="11.2" ry="8.5" fill="url(#muzzleGrad)" filter="url(#plushFur)" />
+            <path d="M51 68 C49 68 47 65.5 47.6 64.2 C48.2 63 53.8 63 54.4 64.2 C55 65.5 53 68 51 68 Z" fill="url(#noseGrad)" />
+            <ellipse cx="49.8" cy="64.4" rx="1.6" ry="0.7" fill="#FFFFFF" opacity="0.45" />
+            <path d="M51 68 L51 71.2" stroke="#4A2C22" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M47 71 Q51 75 55 71" stroke="#4A2C22" stroke-width="1.8" stroke-linecap="round" />
+
+            <!-- Hugging arm -->
+            <ellipse cx="75" cy="89" rx="10.5" ry="6.8" transform="rotate(-15 75 89)" fill="url(#furLimb3D)" filter="url(#plushFur)" />
+          </g>
+
+          <!-- RIGHT BEAR: Soft Cream-Vanilla Plush Bear -->
+          <g class="bear-anim bear-hug-right">
+            <!-- Seated plush foot -->
+            <ellipse cx="122" cy="109" rx="9" ry="7" transform="rotate(16 122 109)" fill="url(#furCream3D)" filter="url(#plushFur)" />
+            <ellipse cx="122.5" cy="109.5" rx="5.5" ry="4.2" transform="rotate(16 122.5 109.5)" fill="url(#creamInnerEar)" opacity="0.85" />
+            <!-- Plush torso -->
+            <path d="M88 86 C85 97 90 111 108 111 C126 111 131 97 128 86 C125 78 118 75 108 75 C98 75 91 78 88 86 Z" fill="url(#furCream3D)" filter="url(#plushFur)" />
+            <ellipse cx="108" cy="95" rx="11.5" ry="10.5" fill="#FFFFFF" opacity="0.6" filter="url(#plushFur)" />
+            <ellipse cx="108" cy="85" rx="17" ry="6" fill="#B58E84" opacity="0.28" />
+
+            <!-- Ears -->
+            <g filter="url(#plushFur)">
+              <circle cx="92" cy="40" r="11.5" fill="url(#furCream3D)" />
+              <circle cx="129" cy="40" r="11.5" fill="url(#furCream3D)" />
+            </g>
+            <ellipse cx="93.2" cy="41.2" rx="6.6" ry="7" transform="rotate(-20 93.2 41.2)" fill="url(#creamInnerEar)" filter="url(#plushFur)" />
+            <ellipse cx="127.8" cy="41.2" rx="6.6" ry="7" transform="rotate(20 127.8 41.2)" fill="url(#creamInnerEar)" filter="url(#plushFur)" />
+
+            <!-- Head -->
+            <g filter="url(#plushFur)">
+              <path d="M110 37 C92 37 80 49 80 64 C80 79 92 90 110 90 C128 90 140 79 140 64 C140 49 128 37 110 37 Z" fill="url(#furCream3D)" />
+              <path d="M105 38 Q108 33 111 37 Q114 33 117 38" fill="#FFFFFF" />
+            </g>
+
+            <!-- Happy squinting eyes -->
+            <path d="M95.5 60 Q100.5 53.5 105.5 60" stroke="#4A3038" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M114.5 60 Q119.5 53.5 124.5 60" stroke="#4A3038" stroke-width="2.6" stroke-linecap="round" />
+
+            <!-- Blush -->
+            <g class="bear-anim bear-cheeks">
+              <ellipse cx="127.5" cy="68" rx="6.5" ry="4.2" fill="url(#blushGrad)" />
+            </g>
+
+            <!-- Muzzle & rose-brown stitched nose -->
+            <ellipse cx="109" cy="70" rx="11.2" ry="8.5" fill="#FFF8FA" filter="url(#plushFur)" />
+            <path d="M109 68 C107 68 105 65.5 105.6 64.2 C106.2 63 111.8 63 112.4 64.2 C113 65.5 111 68 109 68 Z" fill="#8C5362" />
+            <ellipse cx="107.8" cy="64.4" rx="1.6" ry="0.7" fill="#FFFFFF" opacity="0.5" />
+            <path d="M109 68 L109 71.2" stroke="#6E4450" stroke-width="1.4" stroke-linecap="round" />
+            <path d="M105 71 Q109 75 113 71" stroke="#6E4450" stroke-width="1.8" stroke-linecap="round" />
+
+            <!-- Hugging arm -->
+            <ellipse cx="85" cy="91" rx="10.5" ry="6.8" transform="rotate(15 85 91)" fill="url(#furCream3D)" filter="url(#plushFur)" />
+          </g>
+
+          <!-- Floating 3D heart & sparkles -->
+          <g class="bear-anim bear-heart-hold" filter="url(#softShadow)">
+            <path d="M80 42 C80 42 64 31 64 21 C64 15.5 68.5 12 73 12 C76.5 12 79 14 80 16.5 C81 14 83.5 12 87 12 C91.5 12 96 15.5 96 21 C96 31 80 42 80 42 Z" fill="url(#heartGrad3D)" />
+            <ellipse cx="71" cy="18.5" rx="2.6" ry="1.4" transform="rotate(-25 71 18.5)" fill="#FFFFFF" opacity="0.62" />
+          </g>
+          <path class="bear-anim mini-heart-1" d="M52 28 C52 28 45 23 45 18.5 C45 16 47 14.5 49 14.5 C50.5 14.5 51.5 15.5 52 16.5 C52.5 15.5 53.5 14.5 55 14.5 C57 14.5 59 16 59 18.5 C59 23 52 28 52 28 Z" fill="#FF85B3" />
+          <path class="bear-anim mini-heart-2" d="M108 28 C108 28 101 23 101 18.5 C101 16 103 14.5 105 14.5 C106.5 14.5 107.5 15.5 108 16.5 C108.5 15.5 109.5 14.5 111 14.5 C113 14.5 115 16 115 18.5 C115 23 108 28 108 28 Z" fill="#C084FC" />
+          <text class="bear-anim sparkle-twinkle" x="10" y="26" font-size="16">✨</text>
+          <text class="bear-anim sparkle-twinkle" x="134" y="26" font-size="16">✨</text>
+        </svg>
+      `
+    };
+
+    const STAGES = [
+      {
+        mood: "shy",
+        illustration: ILLUSTRATIONS.shy,
+        title: "I'm Really Sorry...",
+        subtitle: "I messed up and hate knowing I made you upset. Will you forgive me?",
+        yesText: "Forgive Me ❤️",
+        noText: "Still Mad 😤",
+        yesPadding: "13px 26px",
+        yesFontSize: "1rem"
+      },
+      {
+        mood: "worried",
+        illustration: ILLUSTRATIONS.worried,
+        title: "Are you really sure?",
+        subtitle: "Think about all our favorite moments together... Pretty please? 🥺",
+        yesText: "Okay, I Forgive You 💕",
+        noText: "Not Yet",
+        yesPadding: "14px 28px",
+        yesFontSize: "1.04rem"
+      },
+      {
+        mood: "sad",
+        illustration: ILLUSTRATIONS.sad,
+        title: "Please Don't Stay Mad...",
+        subtitle: "My heart feels so heavy without your smile. Give me another chance?",
+        yesText: "Fine, I Forgive You 💖",
+        noText: "Hmm... No",
+        yesPadding: "15px 30px",
+        yesFontSize: "1.08rem"
+      },
+      {
+        mood: "crying",
+        illustration: ILLUSTRATIONS.crying,
+        title: "I'm SOOOO Sorry, Please!",
+        subtitle: "I promise I'll never do it again... Please forgive me? 🥺💔",
+        yesText: "Okay, I Forgive You! ❤️",
+        noText: "Still No 🙈",
+        yesPadding: "16px 32px",
+        yesFontSize: "1.12rem",
+        dodgeNo: true
+      }
+    ];
+
+    let currentStage = 0;
+    let activeNoBtn = null;
+    let activeYesBtn = null;
+
+    let originX = 0;
+    let originY = 0;
+    let btnW = 0;
+    let btnH = 0;
+    let currentDx = 0;
+    let currentDy = 0;
+    let lastAngle = null;
+    let isSliding = false;
+    let slideTimer = null;
+
+    // Background crossfade state
+    const bgLayerA = document.getElementById("bg-layer-a");
+    const bgLayerB = document.getElementById("bg-layer-b");
+    const bgHeartsContainer = document.getElementById("bg-hearts");
+    let useLayerA = true;
+    let currentMood = null;
+
+    const cardEl = document.getElementById("card");
+    const dotsEl = document.getElementById("step-dots");
+    const illusEl = document.getElementById("illustration");
+    const titleEl = document.getElementById("title");
+    const subtitleEl = document.getElementById("subtitle");
+    const letterContainer = document.getElementById("letter-container");
+    const btnGroup = document.getElementById("btn-group");
+
+    function applyMoodTheme(moodKey) {
+      if (currentMood === moodKey) return;
+      currentMood = moodKey;
+
+      const theme = MOOD_THEMES[moodKey];
+      const root = document.documentElement;
+      root.style.setProperty("--primary", theme.primary);
+      root.style.setProperty("--primary-dark", theme.primaryDark);
+      root.style.setProperty("--shadow", theme.shadow);
+      root.style.setProperty("--illus-bg", theme.illusBg);
+      root.style.setProperty("--illus-border", theme.illusBorder);
+
+      // Smoothly crossfade background gradient layers
+      if (useLayerA) {
+        bgLayerA.style.background = theme.bg;
+        bgLayerA.style.opacity = "1";
+        bgLayerB.style.opacity = "0";
+      } else {
+        bgLayerB.style.background = theme.bg;
+        bgLayerB.style.opacity = "1";
+        bgLayerA.style.opacity = "0";
+      }
+      useLayerA = !useLayerA;
+
+      // Update floating mood icons with a soft fade
+      bgHeartsContainer.style.opacity = "0";
+      setTimeout(() => {
+        const particles = bgHeartsContainer.querySelectorAll(".bg-heart");
+        particles.forEach((el, idx) => {
+          el.textContent = theme.icons[idx % theme.icons.length];
+        });
+        bgHeartsContainer.style.opacity = "1";
+      }, 250);
+    }
+
+    function triggerPop() {
+      cardEl.classList.remove("pop");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("pop");
+    }
+
+    function resetDodgeState() {
+      activeNoBtn = null;
+      activeYesBtn = null;
+      currentDx = 0;
+      currentDy = 0;
+      lastAngle = null;
+      isSliding = false;
+      if (slideTimer) {
+        clearTimeout(slideTimer);
+        slideTimer = null;
+      }
+    }
+
+    function measureOrigin() {
+      if (!activeNoBtn) return;
+      const prevTransition = activeNoBtn.style.transition;
+      activeNoBtn.style.transition = "none";
+      activeNoBtn.style.transform = "translate3d(0, 0, 0)";
+      const rect = activeNoBtn.getBoundingClientRect();
+      originX = rect.left;
+      originY = rect.top;
+      btnW = rect.width;
+      btnH = rect.height;
+      activeNoBtn.style.transform = `translate3d(${currentDx}px, ${currentDy}px, 0)`;
+      void activeNoBtn.offsetWidth;
+      activeNoBtn.style.transition = prevTransition;
+    }
+
+    window.addEventListener("resize", () => {
+      if (activeNoBtn) {
+        currentDx = 0;
+        currentDy = 0;
+        measureOrigin();
+      }
+      resizeCanvas();
+    });
+
+    function renderDots(activeIndex, total, isFinal = false) {
+      dotsEl.innerHTML = "";
+      if (isFinal) {
+        dotsEl.style.display = "none";
+        return;
+      }
+      dotsEl.style.display = "flex";
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement("span");
+        dot.className = "dot" + (i === activeIndex ? " active" : "");
+        dotsEl.appendChild(dot);
+      }
+    }
+
+    function rectsOverlap(r1, r2, margin = 12) {
+      return !(
+        r1.right + margin < r2.left ||
+        r1.left - margin > r2.right ||
+        r1.bottom + margin < r2.top ||
+        r1.top - margin > r2.bottom
+      );
+    }
+
+    function slideNoButton(cursorX, cursorY, isClick = false) {
+      if (!activeNoBtn) return;
+      if (!isClick && isSliding) return;
+      if (btnW === 0) measureOrigin();
+
+      const currX = originX + currentDx;
+      const currY = originY + currentDy;
+      const currCenterX = currX + btnW / 2;
+      const currCenterY = currY + btnH / 2;
+
+      const cardRect = cardEl.getBoundingClientRect();
+      const yesRect = activeYesBtn ? activeYesBtn.getBoundingClientRect() : null;
+
+      const pad = 16;
+      const minX = Math.max(pad, cardRect.left - 36);
+      const maxX = Math.min(window.innerWidth - btnW - pad, cardRect.right + 36 - btnW);
+      const minY = Math.max(pad, cardRect.top + 30);
+      const maxY = Math.min(window.innerHeight - btnH - pad, cardRect.bottom + 42 - btnH);
+
+      const safeMinX = Math.min(minX, window.innerWidth - btnW - pad);
+      const safeMaxX = Math.max(safeMinX, maxX);
+      const safeMinY = Math.min(minY, window.innerHeight - btnH - pad);
+      const safeMaxY = Math.max(safeMinY, maxY);
+
+      let awayAngle = Math.atan2(currCenterY - cursorY, currCenterX - cursorX);
+      if (Math.hypot(currCenterY - cursorY, currCenterX - cursorX) < 1) {
+        awayAngle = Math.random() * Math.PI * 2;
+      }
+
+      let desiredAngle;
+      let stepDistance;
+
+      if (isClick) {
+        const turnSign = Math.random() > 0.5 ? 1 : -1;
+        const turnOffset = turnSign * (0.95 + Math.random() * 1.45);
+        desiredAngle = (lastAngle !== null ? lastAngle : awayAngle) + turnOffset;
+        stepDistance = 58 + Math.random() * 38;
+      } else {
+        const jitter = (Math.random() - 0.5) * 0.65;
+        desiredAngle = awayAngle + jitter;
+        stepDistance = 42 + Math.random() * 24;
+      }
+
+      const angleOffsets = [0, 0.45, -0.45, 0.9, -0.9, 1.4, -1.4, Math.PI];
+      let chosen = null;
+      let bestScore = -Infinity;
+
+      for (const offset of angleOffsets) {
+        const angle = desiredAngle + offset;
+        const candX = Math.min(safeMaxX, Math.max(safeMinX, currX + Math.cos(angle) * stepDistance));
+        const candY = Math.min(safeMaxY, Math.max(safeMinY, currY + Math.sin(angle) * stepDistance));
+
+        const candRect = {
+          left: candX,
+          top: candY,
+          right: candX + btnW,
+          bottom: candY + btnH
+        };
+
+        if (yesRect && rectsOverlap(candRect, yesRect, 14)) continue;
+
+        const movedDist = Math.hypot(candX - currX, candY - currY);
+        if (movedDist < 22) continue;
+
+        const candCenterX = candX + btnW / 2;
+        const candCenterY = candY + btnH / 2;
+        const distFromCursor = Math.hypot(candCenterX - cursorX, candCenterY - cursorY);
+        const anglePenalty = Math.abs(offset) * 18;
+        const score = distFromCursor + Math.min(movedDist, stepDistance) - anglePenalty;
+
+        if (score > bestScore) {
+          bestScore = score;
+          chosen = { x: candX, y: candY, angle };
+        }
+      }
+
+      if (chosen) {
+        currentDx = Math.round(chosen.x - originX);
+        currentDy = Math.round(chosen.y - originY);
+        lastAngle = chosen.angle;
+
+        activeNoBtn.classList.add("moved");
+        activeNoBtn.style.transform = `translate3d(${currentDx}px, ${currentDy}px, 0)`;
+
+        isSliding = true;
+        if (slideTimer) clearTimeout(slideTimer);
+        slideTimer = setTimeout(() => {
+          isSliding = false;
+        }, 320);
+      }
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      if (!activeNoBtn || !STAGES[currentStage]?.dodgeNo) return;
+
+      const rect = activeNoBtn.getBoundingClientRect();
+      const nearestX = Math.max(rect.left, Math.min(e.clientX, rect.right));
+      const nearestY = Math.max(rect.top, Math.min(e.clientY, rect.bottom));
+      const distance = Math.hypot(e.clientX - nearestX, e.clientY - nearestY);
+
+      if (distance < 32) {
+        slideNoButton(e.clientX, e.clientY, false);
+      }
+    });
+
+    function renderStage(index) {
+      resetDodgeState();
+
+      cardEl.classList.remove("celebrating");
+      letterContainer.innerHTML = "";
+      const stage = STAGES[index];
+
+      applyMoodTheme(stage.mood);
+      renderDots(index, STAGES.length, false);
+      illusEl.innerHTML = stage.illustration;
+      titleEl.textContent = stage.title;
+      subtitleEl.textContent = stage.subtitle;
+      subtitleEl.style.display = "block";
+
+      btnGroup.innerHTML = "";
+
+      const yesBtn = document.createElement("button");
+      yesBtn.className = "btn-yes";
+      yesBtn.textContent = stage.yesText;
+      yesBtn.style.padding = stage.yesPadding;
+      yesBtn.style.fontSize = stage.yesFontSize;
+      yesBtn.addEventListener("click", renderCelebration);
+
+      const noBtn = document.createElement("button");
+      noBtn.className = "btn-no";
+      noBtn.textContent = stage.noText;
+
+      if (stage.dodgeNo) {
+        activeNoBtn = noBtn;
+        activeYesBtn = yesBtn;
+
+        noBtn.addEventListener("mouseenter", (e) => {
+          slideNoButton(e.clientX, e.clientY, false);
+        });
+        noBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          const rect = noBtn.getBoundingClientRect();
+          const cx = e.clientX || rect.left + rect.width / 2;
+          const cy = e.clientY || rect.top + rect.height / 2;
+          slideNoButton(cx, cy, true);
+        });
+        noBtn.addEventListener(
+          "touchstart",
+          (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            slideNoButton(touch.clientX, touch.clientY, true);
+          },
+          { passive: false }
+        );
+      } else {
+        noBtn.addEventListener("click", () => {
+          currentStage = Math.min(currentStage + 1, STAGES.length - 1);
+          renderStage(currentStage);
+        });
+      }
+
+      btnGroup.appendChild(yesBtn);
+      btnGroup.appendChild(noBtn);
+      triggerPop();
+
+      if (stage.dodgeNo) {
+        setTimeout(() => {
+          if (activeNoBtn === noBtn) measureOrigin();
+        }, 340);
+      }
+    }
+
+    function renderCelebration() {
+      resetDodgeState();
+      applyMoodTheme("happy");
+
+      cardEl.classList.add("celebrating");
+      renderDots(0, 0, true);
+
+      illusEl.innerHTML = ILLUSTRATIONS.happy;
+      titleEl.textContent = "Thank You For Forgiving Me! 💕";
+      subtitleEl.style.display = "none";
+
+      letterContainer.innerHTML = `
+        <div class="letter-box">
+          <p>${CUSTOM_LETTER}</p>
+          <div class="letter-signature">${CUSTOM_SIGNATURE}</div>
+        </div>
+      `;
+
+      btnGroup.innerHTML = "";
+      const replayBtn = document.createElement("button");
+      replayBtn.className = "replay-btn";
+      replayBtn.textContent = "↺ Replay Card";
+      replayBtn.addEventListener("click", () => {
+        currentStage = 0;
+        renderStage(0);
+      });
+      btnGroup.appendChild(replayBtn);
+
+      triggerPop();
+      launchConfetti();
+    }
+
+    function initBackgroundHearts() {
+      const icons = MOOD_THEMES.shy.icons;
+      for (let i = 0; i < 18; i++) {
+        const span = document.createElement("span");
+        span.className = "bg-heart";
+        span.textContent = icons[i % icons.length];
+        span.style.left = Math.random() * 100 + "vw";
+        span.style.fontSize = 14 + Math.random() * 16 + "px";
+        span.style.animationDuration = 8 + Math.random() * 9 + "s";
+        span.style.animationDelay = Math.random() * 8 + "s";
+        bgHeartsContainer.appendChild(span);
+      }
+    }
+
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let confettiPieces = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ["#ff5e8e", "#a855f7", "#fbbf24", "#38bdf8", "#fb7185", "#f472b6"];
+      confettiPieces = [];
+      for (let i = 0; i < 130; i++) {
+        confettiPieces.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 160,
+          y: canvas.height / 2 + (Math.random() - 0.5) * 80,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.85) * 16,
+          size: 6 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          opacity: 1
+        });
+      }
+      if (animId) cancelAnimationFrame(animId);
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let active = false;
+
+      for (const p of confettiPieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.32;
+        p.vx *= 0.99;
+        p.rotation += p.rotSpeed;
+        if (p.y > canvas.height * 0.75) {
+          p.opacity -= 0.025;
+        }
+        if (p.opacity > 0) {
+          active = true;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.opacity);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+      }
+
+      if (active) {
+        animId = requestAnimationFrame(animateConfetti);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    initBackgroundHearts();
+    renderStage(0);
+  </script>
+</body>
+</html>
